@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Özledim ❤️</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #dbeafe, #eff6ff);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 35px 25px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 25px;
+            box-shadow: 0 10px 35px rgba(80, 130, 180, 0.15);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            color: #3976a8;
+            font-size: 2rem;
+            margin-bottom: 18px;
+        }
+
+        p {
+            color: #58758e;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 13px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.04);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .yes-button {
+            color: white;
+            background: #78aee0;
+            margin: 8px;
+        }
+
+        .no-button {
+            color: #52718c;
+            background: #e3edf7;
+            margin: 8px;
+        }
+
+        .button-area {
+            min-height: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .back-button {
+            color: #52718c;
+            background: #e3edf7;
+            margin-top: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .calendar-header h2 {
+            color: #3976a8;
+            font-size: 1.15rem;
+            margin: 0;
+        }
+
+        .month-button {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            color: #3976a8;
+            background: #e3f2fd;
+            font-size: 1.2rem;
+        }
+
+        .month-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .weekdays,
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .weekdays div {
+            color: #7894aa;
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 8px 0;
+        }
+
+        .calendar-day {
+            min-width: 0;
+            aspect-ratio: 1;
+            padding: 0;
+            border-radius: 12px;
+            background: #f0f6fb;
+            color: #b0bdc9;
+            font-size: 0.9rem;
+            cursor: default;
+        }
+
+        .calendar-day.available {
+            color: #3976a8;
+            background: #d9ecfc;
+            cursor: pointer;
+        }
+
+        .calendar-day.available:hover {
+            background: #b9dcf8;
+        }
+
+        .calendar-day.selected {
+            color: white;
+            background: #78aee0;
+        }
+
+        .calendar-day.empty {
+            visibility: hidden;
+        }
+
+        .time-section {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .time-section.visible {
+            display: block;
+        }
+
+        .time-section h3 {
+            color: #3976a8;
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+        }
+
+        .time-options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .time-button {
+            color: #52718c;
+            background: #e3f2fd;
+            padding: 11px 18px;
+        }
+
+        .time-button.selected {
+            color: white;
+            background: #78aee0;
+        }
+
+        .confirm-button {
+            color: white;
+            background: #78aee0;
+            margin-top: 25px;
+            width: 100%;
+        }
+
+        .email-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d9eafa;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #3976a8;
+            outline: none;
+            margin: 5px 0 15px;
+            background: #f8fbff;
+        }
+
+        .email-input:focus {
+            border-color: #78aee0;
+        }
+
+        .email-note {
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+        }
+
+        .status-message {
+            font-size: 0.9rem;
+            margin-top: 15px;
+            margin-bottom: 0;
+            min-height: 22px;
+        }
+
+        .confirmation-text {
+            color: #58758e;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        .selected-date {
+            color: #3976a8;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 380px) {
+            .container {
+                padding: 25px 15px;
+            }
+
+            .weekdays,
+            .calendar-grid {
+                gap: 4px;
+            }
+
+            .calendar-day {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- ANA EKRAN -->
+
+        <section id="home" class="screen active">
+
+            <h1>Görüşelim mi?</h1>
+
+            <p>
+                Selam Tatlım, Gözlerin Ne Güzel...
+            </p>
+
+            <div class="button-area">
+
+                <button
+                    class="yes-button"
+                    id="yesButton"
+                    onclick="showCalendar()"
+                >
+                    Evet ❤️
+                </button>
+
+                <button
+                    class="no-button"
+                    id="noButton"
+                    type="button"
+                >
+                    Hayır
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- TAKVİM EKRANI -->
+
+        <section id="calendar-screen" class="screen">
+
+            <h1>Ne zaman görüşelim? 💙</h1>
+
+            <p>Takvimden sana uygun bir gün seç.</p>
+
+            <div class="calendar-header">
+
+                <button
+                    class="month-button"
+                    id="prevMonth"
+                    onclick="changeMonth(-1)"
+                >
+                    ‹
+                </button>
+
+                <h2 id="monthTitle"></h2>
+
+                <button
+                    class="month-button"
+                    id="nextMonth"
+                    onclick="changeMonth(1)"
+                >
+                    ›
+                </button>
+
+            </div>
+
+            <div class="weekdays">
+                <div>Pzt</div>
+                <div>Sal</div>
+                <div>Çar</div>
+                <div>Per</div>
+                <div>Cum</div>
+                <div>Cmt</div>
+                <div>Paz</div>
+            </div>
+
+            <div class="calendar-grid" id="calendarGrid"></div>
+
+            <div class="time-section" id="timeSection">
+
+                <h3>Saat kaçta buluşalım? ⏰</h3>
+
+                <div class="time-options" id="timeOptions"></div>
+
+                <button
+                    class="confirm-button"
+                    id="confirmButton"
+                    onclick="goToEmail()"
+                    disabled
+                >
+                    Devam et ❤️
+                </button>
+
+            </div>
+
+            <button
+                class="back-button"
+                onclick="showHome()"
+            >
+                Geri dön
+            </button>
+
+        </section>
+
+
+        <!-- E-POSTA EKRANI -->
+
+        <section id="email-screen" class="screen">
+
+            <h1>Son bir şey... 💌</h1>
+
+            <p>
+                Davetiyeni sana gönderebilmem için e-posta adresini yazar mısın?
+            </p>
+
+            <form id="emailForm">
+
+                <input
+                    class="email-input"
+                    type="email"
+                    id="recipientEmail"
+                    placeholder="E-posta adresin"
+                    autocomplete="email"
+                    required
+                >
+
+                <p class="email-note">
+                    Seçtiğin tarih ve saat davetiyende yer alacak. 💙
+                </p>
+
+                <button
+                    class="confirm-button"
+                    type="submit"
+                    id="sendButton"
+                >
+                    Davetiyemi gönder ❤️
+                </button>
+
+                <p
+                    class="status-message"
+                    id="emailStatus"
+                    role="status"
+                ></p>
+
+            </form>
+
+            <button
+                class="back-button"
+                onclick="showCalendar()"
+            >
+                Tarihe geri dön
+            </button>
+
+        </section>
+
+
+        <!-- BAŞARILI GÖNDERİM EKRANI -->
+
+        <section id="confirmation" class="screen">
+
+            <h1>Davetiyen yola çıktı! ❤️</h1>
+
+            <p class="confirmation-text">
+                Davetiyeni e-posta adresine gönderdik.
+            </p>
+
+            <p class="selected-date" id="finalDate"></p>
+
+            <p>
+                Görüşeceğimiz günü sabırsızlıkla bekliyorum. 💙
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <script>
+
+        // MÜSAİT TARİHLER
+
+        const availableDates = [
+            "2026-12-28",
+            "2026-12-29",
+            "2026-12-30",
+            "2026-12-31",
+            "2027-01-01",
+            "2027-01-02"
+        ];
+
+
+        // SAATLER
+
+        const availableTimes = [
+            "19:00",
+            "20:00",
+            "21:00",
+            "22:00",
+            "23:00",
+            "00:00",
+            "01:00"
+        ];
+
+
+        // GENEL DEĞİŞKENLER
+
+        let currentMonth = new Date(2026, 11, 1);
+        let selectedDate = null;
+        let selectedTime = null;
+
+
+        // EKRAN GEÇİŞLERİ
+
+        function showScreen(screenId) {
+
+            document.querySelectorAll(".screen").forEach(screen => {
+                screen.classList.remove("active");
+            });
+
+            document.getElementById(screenId).classList.add("active");
+
+        }
+
+
+        function showHome() {
+            showScreen("home");
+        }
+
+
+        function showCalendar() {
+            showScreen("calendar-screen");
+            renderCalendar();
+        }
+
+
+        function goToEmail() {
+
+            if (!selectedDate || !selectedTime) {
+                return;
+            }
+
+            document.getElementById("emailStatus").textContent = "";
+
+            showScreen("email-screen");
+
+        }
+
+
+        // TAKVİM
+
+        function renderCalendar() {
+
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+
+            const monthNames = [
+                "Ocak", "Şubat", "Mart", "Nisan",
+                "Mayıs", "Haziran", "Temmuz", "Ağustos",
+                "Eylül", "Ekim", "Kasım", "Aralık"
+            ];
+
+            document.getElementById("monthTitle").textContent =
+                monthNames[month] + " " + year;
+
+            const grid = document.getElementById("calendarGrid");
+
+            grid.innerHTML = "";
+
+            const firstDay = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            let startingDay = firstDay.getDay();
+
+            // Pazartesi başlangıçlı takvim
+            startingDay = startingDay === 0 ? 6 : startingDay - 1;
+
+
+            for (let i = 0; i < startingDay; i++) {
+
+                const empty = document.createElement("div");
+
+                empty.className = "calendar-day empty";
+
+                grid.appendChild(empty);
+
+            }
+
+
+            for (let day = 1; day <= daysInMonth; day++) {
+
+                const dateKey =
+                    year + "-" +
+                    String(month + 1).padStart(2, "0") + "-" +
+                    String(day).padStart(2, "0");
+
+                const button = document.createElement("button");
+
+                button.textContent = day;
+
+                button.className = "calendar-day";
+
+                if (availableDates.includes(dateKey)) {
+
+                    button.classList.add("available");
+
+                    button.disabled = false;
+
+                    if (selectedDate === dateKey) {
+                        button.classList.add("selected");
+                    }
+
+                    button.addEventListener("click", () => {
+                        selectDate(dateKey);
+                    });
+
+                } else {
+
+                    button.disabled = true;
+
+                }
+
+                grid.appendChild(button);
+
+            }
+
+
+            const minimumMonth = new Date(2026, 11, 1);
+
+            document.getElementById("prevMonth").disabled =
+                currentMonth <= minimumMonth;
+
+        }
+
+
+        function changeMonth(direction) {
+
+            currentMonth = new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() + direction,
+                1
+            );
+
+            renderCalendar();
+
+        }
+
+
+        // TARİH SEÇİMİ
+
+        function selectDate(dateKey) {
+
+            selectedDate = dateKey;
+            selectedTime = null;
+
+            renderCalendar();
+
+            const timeSection = document.getElementById("timeSection");
+            const timeOptions = document.getElementById("timeOptions");
+            const confirmButton = document.getElementById("confirmButton");
+
+            timeOptions.innerHTML = "";
+
+            confirmButton.disabled = true;
+
+            availableTimes.forEach(time => {
+
+                const button = document.createElement("button");
+
+                button.textContent = time;
+                button.className = "time-button";
+
+                button.addEventListener("click", () => {
+
+                    selectedTime = time;
+
+                    document.querySelectorAll(".time-button").forEach(btn => {
+                        btn.classList.remove("selected");
+                    });
+
+                    button.classList.add("selected");
+
+                    confirmButton.disabled = false;
+
+                });
+
+                timeOptions.appendChild(button);
+
+            });
+
+            timeSection.classList.add("visible");
+
+        }
+
+
+        // E-POSTA GÖNDERİMİ
+
+        document.getElementById("emailForm").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const emailInput = document.getElementById("recipientEmail");
+            const emailStatus = document.getElementById("emailStatus");
+            const sendButton = document.getElementById("sendButton");
+
+            const recipientEmail = emailInput.value.trim();
+
+            if (!recipientEmail || !selectedDate || !selectedTime) {
+                emailStatus.textContent = "Lütfen e-posta adresini kontrol et.";
+                return;
+            }
+
+            sendButton.disabled = true;
+            sendButton.textContent = "Davetiyen hazırlanıyor...";
+            emailStatus.textContent = "";
+
+            try {
+
+                const response = await fetch("/api/book", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        recipientEmail: recipientEmail,
+                        selectedDate: selectedDate,
+                        selectedTime: selectedTime
+                    })
+
+                });
+
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || "E-posta gönderilemedi.");
+                }
+
+
+                const date = new Date(selectedDate + "T12:00:00");
+
+                const formattedDate = date.toLocaleDateString("tr-TR", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric"
+                });
+
+                let timeLabel = selectedTime;
+
+                if (selectedTime === "00:00" || selectedTime === "01:00") {
+                    timeLabel += " (ertesi gün)";
+                }
+
+                document.getElementById("finalDate").textContent =
+                    formattedDate + " - Saat " + timeLabel;
+
+                showScreen("confirmation");
+
+            } catch (error) {
+
+                emailStatus.textContent =
+                    error.message || "Bir sorun oluştu. Lütfen tekrar dene.";
+
+            } finally {
+
+                sendButton.disabled = false;
+                sendButton.textContent = "Davetiyemi gönder ❤️";
+
+            }
+
+        });
+
+
+        // HAYIR BUTONU
+
+        const noButton = document.getElementById("noButton");
+
+        function moveNoButton() {
+
+            const buttonWidth = noButton.offsetWidth;
+            const buttonHeight = noButton.offsetHeight;
+
+            const maxX = Math.max(0, window.innerWidth - buttonWidth - 30);
+            const maxY = Math.max(0, window.innerHeight - buttonHeight - 30);
+
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+
+            noButton.style.position = "fixed";
+            noButton.style.left = randomX + "px";
+            noButton.style.top = randomY + "px";
+            noButton.style.zIndex = "1000";
+
+        }
+
+        noButton.addEventListener("mouseenter", moveNoButton);
+
+        noButton.addEventListener("touchstart", function(event) {
+
+            event.preventDefault();
+
+            moveNoButton();
+
+        });
+
+
+        // TAKVİMİ BAŞLAT
+
+        renderCalendar();
+
+    </script>
+
+</body>
+</html>
