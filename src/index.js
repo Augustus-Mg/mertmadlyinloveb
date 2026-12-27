@@ -113,6 +113,15 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Eski workers.dev adresini kalıcı olarak yeni domaine yönlendir.
+    if (
+      url.hostname === "mertmadlyinloveb.mertgokcedaglioglu.workers.dev"
+    ) {
+      url.hostname = "beste.mertgdo.shop";
+
+      return Response.redirect(url.toString(), 308);
+    }
+
     // API dışındaki istekleri statik siteye aktar.
     if (url.pathname !== "/api/book") {
       return env.ASSETS.fetch(request);
