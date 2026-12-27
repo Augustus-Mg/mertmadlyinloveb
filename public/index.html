@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -308,9 +309,9 @@
 
         <section id="calendar-screen" class="screen">
 
-            <h1>Ne zaman görüşelim? 💙</h1>
+            <h1>Ne zaman görüşelim babes? 💙</h1>
 
-            <p>Takvimden sana uygun bir gün seç.</p>
+            <p>Ben her gün seni görmek isterim de şimdilik takvimden sana uygun bir gün seç.</p>
 
             <div class="calendar-header">
 
@@ -350,6 +351,8 @@
 
                 <h3>Saat kaçta buluşalım? ⏰</h3>
 
+                <p class="email-note" id="selectedDateLabel"></p>
+
                 <div class="time-options" id="timeOptions"></div>
 
                 <button
@@ -377,10 +380,10 @@
 
         <section id="email-screen" class="screen">
 
-            <h1>Son bir şey... 💌</h1>
+            <h1>Son bir rica sıkılma nolur... 💌</h1>
 
             <p>
-                Davetiyeni sana gönderebilmem için e-posta adresini yazar mısın?
+                Davetiyeni sana gönderebilmem için e-posta adresini yazar mısın hayatım?
             </p>
 
             <form id="emailForm">
@@ -403,7 +406,7 @@
                     type="submit"
                     id="sendButton"
                 >
-                    Davetiyemi gönder ❤️
+                    Davetiyemi gönder (Yes beee) ❤️
                 </button>
 
                 <p
@@ -437,7 +440,7 @@
             <p class="selected-date" id="finalDate"></p>
 
             <p>
-                Görüşeceğimiz günü sabırsızlıkla bekliyorum. 💙
+                Hayranım sana görüşeceğimiz günü sabırsızlıkla bekliyorum. 💙
             </p>
 
         </section>
@@ -447,7 +450,10 @@
 
     <script>
 
+        // ==========================================
         // MÜSAİT TARİHLER
+        // Sonradan değiştirmek için bu listeyi düzenle.
+        // ==========================================
 
         const availableDates = [
             "2026-12-28",
@@ -459,7 +465,9 @@
         ];
 
 
-        // SAATLER
+        // ==========================================
+        // MÜSAİT SAATLER
+        // ==========================================
 
         const availableTimes = [
             "19:00",
@@ -472,14 +480,18 @@
         ];
 
 
+        // ==========================================
         // GENEL DEĞİŞKENLER
+        // ==========================================
 
         let currentMonth = new Date(2026, 11, 1);
         let selectedDate = null;
         let selectedTime = null;
 
 
+        // ==========================================
         // EKRAN GEÇİŞLERİ
+        // ==========================================
 
         function showScreen(screenId) {
 
@@ -516,7 +528,46 @@
         }
 
 
+        // ==========================================
+        // TARİH BİÇİMLENDİRME
+        // ==========================================
+
+        function formatDate(dateKey) {
+
+            const date = new Date(dateKey + "T12:00:00");
+
+            return date.toLocaleDateString("tr-TR", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+        }
+
+
+        function getMeetingDate(dateKey, time) {
+
+            if (time !== "00:00" && time !== "01:00") {
+                return dateKey;
+            }
+
+            const nextDay = new Date(dateKey + "T12:00:00");
+
+            nextDay.setDate(nextDay.getDate() + 1);
+
+            return [
+                nextDay.getFullYear(),
+                String(nextDay.getMonth() + 1).padStart(2, "0"),
+                String(nextDay.getDate()).padStart(2, "0")
+            ].join("-");
+
+        }
+
+
+        // ==========================================
         // TAKVİM
+        // ==========================================
 
         function renderCalendar() {
 
@@ -556,6 +607,12 @@
             }
 
 
+            // Bugünün tarihini saatten bağımsız kontrol et.
+            const today = new Date();
+
+            today.setHours(0, 0, 0, 0);
+
+
             for (let day = 1; day <= daysInMonth; day++) {
 
                 const dateKey =
@@ -569,7 +626,13 @@
 
                 button.className = "calendar-day";
 
-                if (availableDates.includes(dateKey)) {
+                const currentDate = new Date(year, month, day);
+
+                const isAvailable = availableDates.includes(dateKey);
+                const isPast = currentDate < today;
+
+
+                if (isAvailable && !isPast) {
 
                     button.classList.add("available");
 
@@ -594,10 +657,15 @@
             }
 
 
+            // Takvim gezinme sınırları.
             const minimumMonth = new Date(2026, 11, 1);
+            const maximumMonth = new Date(2027, 0, 1);
 
             document.getElementById("prevMonth").disabled =
                 currentMonth <= minimumMonth;
+
+            document.getElementById("nextMonth").disabled =
+                currentMonth >= maximumMonth;
 
         }
 
@@ -615,7 +683,9 @@
         }
 
 
+        // ==========================================
         // TARİH SEÇİMİ
+        // ==========================================
 
         function selectDate(dateKey) {
 
@@ -628,16 +698,26 @@
             const timeOptions = document.getElementById("timeOptions");
             const confirmButton = document.getElementById("confirmButton");
 
+            const selectedDateLabel =
+                document.getElementById("selectedDateLabel");
+
+            selectedDateLabel.textContent = formatDate(dateKey);
+
             timeOptions.innerHTML = "";
 
             confirmButton.disabled = true;
+
 
             availableTimes.forEach(time => {
 
                 const button = document.createElement("button");
 
                 button.textContent = time;
+
                 button.className = "time-button";
+
+                button.type = "button";
+
 
                 button.addEventListener("click", () => {
 
@@ -653,35 +733,51 @@
 
                 });
 
+
                 timeOptions.appendChild(button);
 
             });
+
 
             timeSection.classList.add("visible");
 
         }
 
 
+        // ==========================================
         // E-POSTA GÖNDERİMİ
+        // Backend entegrasyonu sonraki aşamada.
+        // ==========================================
 
         document.getElementById("emailForm").addEventListener("submit", async function(event) {
 
             event.preventDefault();
 
             const emailInput = document.getElementById("recipientEmail");
+
             const emailStatus = document.getElementById("emailStatus");
+
             const sendButton = document.getElementById("sendButton");
 
             const recipientEmail = emailInput.value.trim();
 
+
             if (!recipientEmail || !selectedDate || !selectedTime) {
-                emailStatus.textContent = "Lütfen e-posta adresini kontrol et.";
+
+                emailStatus.textContent =
+                    "Lütfen bilgilerini kontrol et.";
+
                 return;
+
             }
 
+
             sendButton.disabled = true;
+
             sendButton.textContent = "Davetiyen hazırlanıyor...";
+
             emailStatus.textContent = "";
+
 
             try {
 
@@ -704,39 +800,36 @@
 
                 const result = await response.json();
 
+
                 if (!response.ok) {
-                    throw new Error(result.error || "E-posta gönderilemedi.");
+
+                    throw new Error(
+                        result.error || "E-posta gönderilemedi."
+                    );
+
                 }
 
 
-                const date = new Date(selectedDate + "T12:00:00");
-
-                const formattedDate = date.toLocaleDateString("tr-TR", {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric"
-                });
-
-                let timeLabel = selectedTime;
-
-                if (selectedTime === "00:00" || selectedTime === "01:00") {
-                    timeLabel += " (ertesi gün)";
-                }
+                const meetingDate =
+                    getMeetingDate(selectedDate, selectedTime);
 
                 document.getElementById("finalDate").textContent =
-                    formattedDate + " - Saat " + timeLabel;
+                    formatDate(meetingDate) + " - Saat " + selectedTime;
+
 
                 showScreen("confirmation");
+
 
             } catch (error) {
 
                 emailStatus.textContent =
-                    error.message || "Bir sorun oluştu. Lütfen tekrar dene.";
+                    error.message ||
+                    "Bir sorun oluştu. Lütfen tekrar dene.";
 
             } finally {
 
                 sendButton.disabled = false;
+
                 sendButton.textContent = "Davetiyemi gönder ❤️";
 
             }
@@ -744,29 +837,44 @@
         });
 
 
+        // ==========================================
         // HAYIR BUTONU
+        // ==========================================
 
         const noButton = document.getElementById("noButton");
+
 
         function moveNoButton() {
 
             const buttonWidth = noButton.offsetWidth;
             const buttonHeight = noButton.offsetHeight;
 
-            const maxX = Math.max(0, window.innerWidth - buttonWidth - 30);
-            const maxY = Math.max(0, window.innerHeight - buttonHeight - 30);
+            const maxX = Math.max(
+                0,
+                window.innerWidth - buttonWidth - 30
+            );
+
+            const maxY = Math.max(
+                0,
+                window.innerHeight - buttonHeight - 30
+            );
 
             const randomX = Math.random() * maxX;
             const randomY = Math.random() * maxY;
 
             noButton.style.position = "fixed";
+
             noButton.style.left = randomX + "px";
+
             noButton.style.top = randomY + "px";
+
             noButton.style.zIndex = "1000";
 
         }
 
+
         noButton.addEventListener("mouseenter", moveNoButton);
+
 
         noButton.addEventListener("touchstart", function(event) {
 
@@ -777,7 +885,9 @@
         });
 
 
+        // ==========================================
         // TAKVİMİ BAŞLAT
+        // ==========================================
 
         renderCalendar();
 
