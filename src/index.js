@@ -86,7 +86,11 @@ async function sendEmail(apiKey, emailData) {
   const result = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    console.error("Resend error:", result);
+    console.error("Resend error:", {
+      status: response.status,
+      result
+    });
+
     throw new Error(
       result.message || "E-posta servisi gönderimi kabul etmedi."
     );
@@ -121,8 +125,7 @@ export default {
       );
     }
 
-    // Tarayıcıdan gelen isteklerin kendi site adresimizden
-    // yapılmasını zorunlu tut.
+    // İstek kaynağını kontrol et.
     const origin = request.headers.get("Origin");
 
     if (origin) {
@@ -155,6 +158,13 @@ export default {
     } catch {
       return jsonResponse(
         { error: "Gönderilen bilgiler okunamadı." },
+        400
+      );
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonResponse(
+        { error: "Gönderilen bilgiler geçersiz." },
         400
       );
     }
@@ -207,11 +217,21 @@ export default {
       );
     }
 
-    if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) {
+    // Gerekli Cloudflare değişkenlerini kontrol et.
+    const hasResendApiKey = Boolean(env.RESEND_API_KEY);
+    const hasOwnerEmail = Boolean(env.OWNER_EMAIL);
+
+    if (!hasResendApiKey || !hasOwnerEmail) {
       console.error("BINDING DIAGNOSTICS:", {
-      hasResendApiKey: Boolean(env.RESEND_API_KEY),
-      hasOwnerEmail: Boolean(env.OWNER_EMAIL)
-    });
+        hasResendApiKey,
+        hasOwnerEmail
+      });
+
+      return jsonResponse(
+        { error: "E-posta sistemi henüz yapılandırılmamış." },
+        500
+      );
+    }
 
     const meetingDate = getMeetingDate(
       selectedDate,
@@ -312,7 +332,7 @@ export default {
         html: notificationHtml
       });
     } catch (error) {
-      // Davetiye zaten gönderildi. Bildirim hatası
+      // Davetiye gönderildi. Bildirim hatası
       // davetiyenin başarılı gönderimini geçersiz kılmasın.
       console.error("Owner notification failed:", error);
     }
