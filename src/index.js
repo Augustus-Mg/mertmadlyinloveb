@@ -208,12 +208,10 @@ export default {
     }
 
     if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) {
-      console.error("Worker secrets are missing.");
-      return jsonResponse(
-        { error: "E-posta sistemi henüz yapılandırılmamış." },
-        500
-      );
-    }
+      console.error("BINDING DIAGNOSTICS:", {
+      hasResendApiKey: Boolean(env.RESEND_API_KEY),
+      hasOwnerEmail: Boolean(env.OWNER_EMAIL)
+    });
 
     const meetingDate = getMeetingDate(
       selectedDate,
